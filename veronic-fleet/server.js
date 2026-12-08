@@ -5,6 +5,7 @@ const mysql = require('mysql2/promise');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const path = require('path');
+const fs = require('fs');
 const firebaseService = require('./firebase-service');
 
 const app = express();
@@ -3302,4 +3303,73 @@ app.get('/admin/*', (req, res) => {
 
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'login.html'));
+});
+
+// ===== DOWNLOAD ENDPOINTS =====
+const releaseDir = path.resolve(__dirname, '..', 'Release-Package');
+
+app.get('/download/exe', (req, res) => {
+    const filePath = path.join(releaseDir, 'DropBook-Setup.exe');
+    if (fs.existsSync(filePath)) {
+        res.download(filePath, 'DropBook-Setup.exe');
+    } else {
+        res.status(404).send('Installer file not found');
+    }
+});
+
+app.get('/download/portable', (req, res) => {
+    const filePath = path.join(releaseDir, 'DropBook-windows.exe');
+    if (fs.existsSync(filePath)) {
+        res.download(filePath, 'DropBook-windows.exe');
+    } else {
+        res.status(404).send('Portable executable not found');
+    }
+});
+
+app.get('/download/apk', (req, res) => {
+    const filePath = path.join(releaseDir, 'APK', 'DropBook.apk');
+    if (fs.existsSync(filePath)) {
+        res.download(filePath, 'DropBook.apk');
+    } else {
+        res.status(404).send('APK file not found');
+    }
+});
+
+app.get('/download', (req, res) => {
+    res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download DropBook - Fleet &amp; Parcel Management</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 20px; max-width: 560px; width: 100%; padding: 40px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); text-align: center; }
+        h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; color: #fff; }
+        p.subtitle { color: #94a3b8; font-size: 15px; margin-bottom: 28px; }
+        .btn-group { display: flex; flex-direction: column; gap: 14px; }
+        .btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 15px 22px; border-radius: 12px; font-size: 16px; font-weight: 700; text-decoration: none; color: #fff; }
+        .btn-exe { background: #4f46e5; }
+        .btn-portable { background: #0284c7; }
+        .btn-apk { background: #16a34a; }
+        .footer { margin-top: 24px; font-size: 13px; color: #94a3b8; }
+        .footer a { color: #818cf8; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Download DropBook</h1>
+        <p class="subtitle">VERONIC Fleet &amp; Parcel Management ERP</p>
+        <div class="btn-group">
+            <a href="/download/exe" class="btn btn-exe">Download Windows Setup (.exe)</a>
+            <a href="/download/portable" class="btn btn-portable">Download Portable Windows (.exe)</a>
+            <a href="/download/apk" class="btn btn-apk">Download Android App (.apk)</a>
+        </div>
+        <div class="footer">
+            <p>Or open Web Portal: <a href="/login.html">Open Web Portal</a></p>
+        </div>
+    </div>
+</body>
+</html>`);
 });
